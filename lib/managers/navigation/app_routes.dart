@@ -6,7 +6,7 @@ import 'package:flutter_pos/core/presentation/export.dart';
 import 'package:flutter_pos/features/account/presentation/export.dart';
 import 'package:flutter_pos/features/auth/presentation/export.dart';
 import 'package:flutter_pos/features/home/presentation/export.dart';
-import 'package:flutter_pos/features/main/presentation/export.dart';
+import 'package:flutter_pos/features/dashboard/presentation/export.dart';
 import 'package:flutter_pos/features/products/presentation/export.dart';
 import 'package:flutter_pos/features/transactions/presentation/export.dart';
 import 'package:flutter_pos/features/welcome/presentation/export.dart';
@@ -69,7 +69,7 @@ class AppRoutes {
       },
       routes: [
         _splash(),
-        _main(),
+        _dashboard(),
         _signIn(),
         _error(),
       ],
@@ -105,11 +105,11 @@ class AppRoutes {
     );
   }
 
-  ShellRoute _main() {
+  ShellRoute _dashboard() {
     return ShellRoute(
       navigatorKey: navNavigatorKey,
       builder: (BuildContext context, GoRouterState state, Widget child) {
-        return MainScreen(child: child);
+        return DashboardScreen(child: child);
       },
       routes: [
         _home(),

@@ -7,17 +7,17 @@ import 'package:flutter_pos/core/presentation/export.dart';
 import 'package:flutter_pos/core/sync/queued_action/domain/export.dart';
 import 'package:flutter_pos/features/account/domain/export.dart' hide AuthProvider;
 import 'package:flutter_pos/features/auth/presentation/export.dart';
-import 'package:flutter_pos/features/main/presentation/export.dart';
+import 'package:flutter_pos/features/dashboard/presentation/export.dart';
 import 'package:flutter_pos/features/products/domain/export.dart';
 import 'package:flutter_pos/features/products/presentation/export.dart';
 import 'package:flutter_pos/features/transactions/domain/export.dart';
 import 'package:flutter_pos/managers/export.dart';
 
-final mainNotifierProvider = NotifierProvider<MainNotifier, MainState>(
-  MainNotifier.new,
+final dashboardNotifierProvider = NotifierProvider<DashboardNotifier, DashboardState>(
+  DashboardNotifier.new,
 );
 
-class MainNotifier extends Notifier<MainState> {
+class DashboardNotifier extends Notifier<DashboardState> {
   DeviceInfoService get _deviceInfoService => getIt();
   PingService get _pingService => getIt();
   GetUserUsecase get _getUser => getIt();
@@ -27,7 +27,7 @@ class MainNotifier extends Notifier<MainState> {
   GetAllQueuedActionUsecase get _getAllQueuedAction => getIt();
 
   @override
-  MainState build() => const MainState();
+  DashboardState build() => const DashboardState();
 
   String _requireUserId() {
     final authState = ref.read(authNotifierProvider);
@@ -35,7 +35,7 @@ class MainNotifier extends Notifier<MainState> {
     throw 'Unauthenticated!';
   }
 
-  Future<void> initMainProvider() async {
+  Future<void> initDashboardProvider() async {
     await startPingService();
     await getAndSyncAllUserData();
   }

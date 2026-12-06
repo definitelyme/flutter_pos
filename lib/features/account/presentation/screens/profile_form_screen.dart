@@ -10,7 +10,7 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:flutter_pos/core/presentation/export.dart';
 import 'package:flutter_pos/features/account/presentation/export.dart';
-import 'package:flutter_pos/features/main/presentation/export.dart';
+import 'package:flutter_pos/features/dashboard/presentation/export.dart';
 
 class ProfileFormScreen extends ConsumerStatefulWidget {
   const ProfileFormScreen({super.key});
@@ -79,7 +79,7 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
       unawaited(AppSnackBar.show('Profile updated'));
 
       // Refresh user data
-      unawaited(ref.read(mainNotifierProvider.notifier).getAndSyncAllUserData());
+      unawaited(ref.read(dashboardNotifierProvider.notifier).getAndSyncAllUserData());
     } else {
       unawaited(AppDialog.showError(error: res.error.toString()));
     }

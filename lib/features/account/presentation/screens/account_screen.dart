@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:flutter_pos/core/presentation/export.dart';
 import 'package:flutter_pos/features/auth/presentation/export.dart';
-import 'package:flutter_pos/features/main/presentation/export.dart';
+import 'package:flutter_pos/features/dashboard/presentation/export.dart';
 import 'package:flutter_pos/managers/export.dart';
 
 class AccountScreen extends StatelessWidget {
@@ -39,7 +39,7 @@ class _UserInfo extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(mainNotifierProvider.select((p) => p.user));
+    final user = ref.watch(dashboardNotifierProvider.select((p) => p.user));
     final imageUrl = user?.imageUrl ?? '';
     final emptyAvatar = Icon(
       Icons.person,
@@ -323,7 +323,7 @@ class _SignOutButton extends ConsumerWidget {
               onTapRightButton: (context) async {
                 context.pop();
 
-                final isSyncronizing = ref.read(mainNotifierProvider).isSyncronizing;
+                final isSyncronizing = ref.read(dashboardNotifierProvider).isSyncronizing;
 
                 if (isSyncronizing) {
                   unawaited(

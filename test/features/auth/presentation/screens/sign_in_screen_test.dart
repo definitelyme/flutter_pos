@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pos/features/account/domain/export.dart' hide AuthProvider;
 import 'package:flutter_pos/features/auth/presentation/export.dart';
-import 'package:flutter_pos/features/main/presentation/export.dart';
+import 'package:flutter_pos/features/dashboard/presentation/export.dart';
 import 'package:flutter_pos/managers/export.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,11 +11,11 @@ void main() {
 
   Widget createTestWidget({
     AuthState authState = const AuthState(),
-    MainState? mainState,
+    DashboardState? dashboardState,
   }) {
-    final effectiveMainState =
-        mainState ??
-        const MainState(
+    final effectiveDashboardState =
+        dashboardState ??
+        const DashboardState(
           isLoaded: false,
           isHasInternet: false,
           isHasQueuedActions: false,
@@ -28,8 +28,8 @@ void main() {
         authNotifierProvider.overrideWith(() {
           return _FakeAuthNotifier(authState);
         }),
-        mainNotifierProvider.overrideWith(() {
-          return _FakeMainNotifier(effectiveMainState);
+        dashboardNotifierProvider.overrideWith(() {
+          return _FakeDashboardNotifier(effectiveDashboardState);
         }),
       ],
       child: Consumer(
@@ -88,11 +88,11 @@ class _FakeAuthNotifier extends AuthNotifier {
   AuthState build() => _initialState;
 }
 
-class _FakeMainNotifier extends MainNotifier {
-  final MainState _initialState;
+class _FakeDashboardNotifier extends DashboardNotifier {
+  final DashboardState _initialState;
 
-  _FakeMainNotifier(this._initialState);
+  _FakeDashboardNotifier(this._initialState);
 
   @override
-  MainState build() => _initialState;
+  DashboardState build() => _initialState;
 }

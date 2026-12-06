@@ -1,36 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:flutter_pos/features/main/presentation/export.dart';
+import 'package:flutter_pos/features/dashboard/presentation/export.dart';
 import 'package:flutter_pos/features/welcome/presentation/export.dart';
 import 'package:flutter_pos/managers/export.dart';
 
-class MainScreen extends ConsumerStatefulWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   final Widget child;
 
-  const MainScreen({
+  const DashboardScreen({
     super.key,
     required this.child,
   });
 
   @override
-  ConsumerState<MainScreen> createState() => _MainScreenState();
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _MainScreenState extends ConsumerState<MainScreen> {
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await ref.read(mainNotifierProvider.notifier).initMainProvider();
+      await ref.read(dashboardNotifierProvider.notifier).initDashboardProvider();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final isLoaded = ref.watch(mainNotifierProvider.select((p) => p.isLoaded));
-    final isHasInternet = ref.watch(mainNotifierProvider.select((p) => p.isHasInternet));
-    final user = ref.watch(mainNotifierProvider.select((p) => p.user));
+    final isLoaded = ref.watch(dashboardNotifierProvider.select((p) => p.isLoaded));
+    final isHasInternet = ref.watch(dashboardNotifierProvider.select((p) => p.isHasInternet));
+    final user = ref.watch(dashboardNotifierProvider.select((p) => p.user));
 
     // Display RootScreen when data is being load
     if (!isLoaded) {

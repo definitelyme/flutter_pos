@@ -8,7 +8,7 @@ import 'package:sliding_up_panel/sliding_up_panel.dart';
 
 import 'package:flutter_pos/core/presentation/export.dart';
 import 'package:flutter_pos/features/home/presentation/export.dart';
-import 'package:flutter_pos/features/main/presentation/export.dart';
+import 'package:flutter_pos/features/dashboard/presentation/export.dart';
 import 'package:flutter_pos/features/products/domain/export.dart';
 import 'package:flutter_pos/features/products/presentation/export.dart';
 
@@ -54,7 +54,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> onRefresh() async {
     await ref.read(productsNotifierProvider.notifier).getAllProducts();
-    await ref.read(mainNotifierProvider.notifier).checkIsHasQueuedActions();
+    await ref.read(dashboardNotifierProvider.notifier).checkIsHasQueuedActions();
   }
 
   @override
@@ -202,7 +202,7 @@ class _Title extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(mainNotifierProvider.select((p) => p.user));
+    final user = ref.watch(dashboardNotifierProvider.select((p) => p.user));
     final imageUrl = user?.imageUrl ?? '';
     final emptyAvatar = Icon(
       Icons.person,
@@ -250,8 +250,8 @@ class _SyncButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isHasQueuedActions = ref.watch(mainNotifierProvider.select((p) => p.isHasQueuedActions));
-    final isSyncronizing = ref.watch(mainNotifierProvider.select((p) => p.isSyncronizing));
+    final isHasQueuedActions = ref.watch(dashboardNotifierProvider.select((p) => p.isHasQueuedActions));
+    final isSyncronizing = ref.watch(dashboardNotifierProvider.select((p) => p.isSyncronizing));
 
     return Padding(
       padding: const EdgeInsets.only(right: AppSizes.padding / 4),
@@ -293,7 +293,7 @@ class _SyncButton extends ConsumerWidget {
           ],
         ),
         onTap: () {
-          unawaited(ref.read(mainNotifierProvider.notifier).checkAndSyncAllData());
+          unawaited(ref.read(dashboardNotifierProvider.notifier).checkAndSyncAllData());
         },
       ),
     );
@@ -305,7 +305,7 @@ class _NetworkInfo extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isHasInternet = ref.watch(mainNotifierProvider.select((provider) => provider.isHasInternet));
+    final isHasInternet = ref.watch(dashboardNotifierProvider.select((provider) => provider.isHasInternet));
 
     return Padding(
       padding: const EdgeInsets.only(right: AppSizes.padding),
