@@ -1,0 +1,80 @@
+import 'package:equatable/equatable.dart';
+
+import 'package:flutter_pos/features/account/domain/export.dart';
+import 'package:flutter_pos/features/transactions/domain/export.dart';
+
+class TransactionEntity extends Equatable {
+  final int? id;
+  final String paymentMethod;
+  final String? customerName;
+  final String? description;
+  final UserEntity? createdBy;
+  final List<OrderedProductEntity>? orderedProducts;
+  final int receivedAmount;
+  final int returnAmount;
+  final int totalAmount;
+  final int totalOrderedProduct;
+  final String? createdAt;
+  final String? updatedAt;
+
+  const TransactionEntity({
+    this.id,
+    required this.paymentMethod,
+    this.customerName,
+    this.description,
+    this.createdBy,
+    this.orderedProducts,
+    required this.receivedAmount,
+    required this.returnAmount,
+    required this.totalAmount,
+    required this.totalOrderedProduct,
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  TransactionEntity copyWith({
+    int? id,
+    String? paymentMethod,
+    String? customerName,
+    String? description,
+    UserEntity? createdBy,
+    List<OrderedProductEntity>? orderedProducts,
+    int? receivedAmount,
+    int? returnAmount,
+    int? totalAmount,
+    int? totalOrderedProduct,
+    String? createdAt,
+    String? updatedAt,
+  }) {
+    return TransactionEntity(
+      id: id ?? this.id,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      customerName: customerName ?? this.customerName,
+      description: description ?? this.description,
+      createdBy: createdBy ?? this.createdBy,
+      orderedProducts: orderedProducts ?? this.orderedProducts,
+      receivedAmount: receivedAmount ?? this.receivedAmount,
+      returnAmount: returnAmount ?? this.returnAmount,
+      totalAmount: totalAmount ?? this.totalAmount,
+      totalOrderedProduct: totalOrderedProduct ?? this.totalOrderedProduct,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    id,
+    paymentMethod,
+    customerName,
+    description,
+    createdBy,
+    orderedProducts,
+    receivedAmount,
+    returnAmount,
+    totalAmount,
+    totalOrderedProduct,
+    createdAt,
+    updatedAt,
+  ];
+}

@@ -3,29 +3,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-orange)](./LICENSE)
 [![Made with Flutter](https://img.shields.io/badge/made%20with-Flutter-blue)](https://flutter.dev/)
 
-> 🚀 This project is the base model of [Zirel POS](https://zirelpos.com/). If you want a ready-to-use, feature-complete POS app, you might want to check it out, it's free, no card required.
-
-<p>
-  <a href="https://zirelpos.com/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/zirel_pos_banner_dark.webp">
-      <img src="docs/zirel_pos_banner_light.webp" alt="Try Zirel POS Free. The Free plan has no time limit. Upgrade in the app when you need more.">
-    </picture>
-  </a>
-</p>
-
 A Point of Sale (POS) application built with Flutter, demonstrating **Clean Architecture** principles and **offline-first** design patterns. This project serves as a learning resource and reference implementation for building Flutter apps with proper architecture and automatic data synchronization between local storage (SQLite) and cloud database (Firestore).
 
 The app prioritizes local-first operations, storing all data in SQLite and automatically syncing with Firestore when online. When offline, all user actions (create, update, delete) are recorded as `QueuedActions` in the local database and automatically executed in sequence when internet connectivity is restored.
-
-<br/>
-<p align="left">
-  <img src="docs/screenshoot_2.jpeg" alt="Image 2" height="350" style="margin-right: 10px;">
-  <img src="docs/screenshoot_1.jpeg" alt="Image 1" height="350" style="margin-right: 10px;">
-  <img src="docs/screenshoot_3.jpeg" alt="Image 2" height="350" style="margin-right: 10px;">
-  <img src="docs/screenshoot_4.jpeg" alt="Image 2" height="350" style="margin-right: 10px;">
-  <img src="docs/screenshoot_5.jpeg" alt="Image 2" height="350">
-</p>
 
 ## Demo APK
 
@@ -56,87 +36,68 @@ The app prioritizes local-first operations, storing all data in SQLite and autom
 - **Error Handling**: User-friendly error messages and states
 - **Reusable Widgets**: Custom UI components for consistent design
 
-## Architecture
-
-<img src="docs/architecture.png" alt="Architecture">
-
 ## Project Structure
 
 ```
 flutter_pos/
 ├── lib/
-│   ├── app/                          # Application setup and configuration
-│   │   ├── di/                       # Dependency injection
-│   │   ├── error/                    # Error handling
-│   │   └── routes/                   # App routing and navigation
+│   ├── main.dart                     # App entry point
+│   ├── app_view.dart                 # Root widget (theme, routing, locale)
+│   ├── bootstrap/                    # Startup: Firebase, emulators, dependencies
+│   ├── config/                       # Firebase options, emulator host, test account
+│   ├── managers/                     # App-wide wiring
+│   │   ├── navigation/               # Routes and route params
+│   │   ├── registry/                 # Dependency injection (get_it, injectable)
+│   │   └── theme/                    # Light and dark theme state
 │   │
-│   ├── core/                         # Core utilities and shared resources
-│   │   ├── assets/                   # Asset management
-│   │   ├── common/                   # Common utilities (Result wrapper)
+│   ├── core/                         # Code shared by all features
+│   │   ├── assets/                   # Asset paths
 │   │   ├── constants/                # App constants
-│   │   ├── extensions/               # Dart extensions
 │   │   ├── locale/                   # Localization
-│   │   ├── services/                 # Core services
-│   │   │   ├── connectivity/         # Network connectivity checking
-│   │   │   ├── database/             # Local database service (sqflite)
-│   │   │   ├── info/                 # Device info service
-│   │   │   ├── logger/               # Error logging service
-│   │   │   └── printer/              # Thermal printer service
-│   │   ├── themes/                   # App theming (colors, sizes, themes)
-│   │   ├── usecase/                  # Base usecase interface
-│   │   └── utilities/                # Helper utilities (formatters, loggers, etc.)
+│   │   ├── data/services/            # Connectivity, database (sqflite), device info, logger, printer
+│   │   ├── domain/                   # Result wrapper, use case base class, params
+│   │   ├── presentation/             # Shared screens, widgets, theme, error views
+│   │   ├── storage/                  # File storage (data, domain)
+│   │   └── sync/queued_action/       # Offline action queue (data, domain)
 │   │
-│   ├── data/                         # Data layer
-│   │   ├── datasources/              # Data sources
-│   │   │   ├── interfaces/           # Datasource interfaces
-│   │   │   ├── local/                # Local datasources (sqflite)
-│   │   │   └── remote/               # Remote datasources (Firestore, Firebase Auth)
-│   │   ├── models/                   # Data models with JSON serialization
-│   │   └── repositories/             # Repository implementations
+│   ├── utils/                        # Formatters, launcher, logger and other helpers
 │   │
-│   ├── domain/                       # Domain layer (Business logic)
-│   │   ├── entities/                 # Business entities
-│   │   ├── repositories/             # Repository interfaces
-│   │   └── usecases/                 # Use cases (business logic operations)
-│   │
-│   ├── presentation/                 # Presentation layer (UI)
-│   │   ├── providers/                # State management (Riverpod)
-│   │   │   ├── account/              # Account-related state
-│   │   │   ├── auth/                 # Authentication state
-│   │   │   ├── home/                 # Home screen state
-│   │   │   ├── main/                 # Main navigation state
-│   │   │   ├── products/             # Products management state
-│   │   │   ├── theme/                # Theme state
-│   │   │   └── transactions/         # Transactions state
-│   │   ├── screens/                  # UI screens
-│   │   │   ├── account/              # Account screens
-│   │   │   ├── auth/                 # Authentication screens
-│   │   │   ├── error/                # Error screens
-│   │   │   ├── home/                 # Home/POS screen
-│   │   │   ├── main/                 # Main navigation screen
-│   │   │   ├── products/             # Product management screens
-│   │   │   └── transactions/         # Transaction history screens
-│   │   └── widgets/                  # Reusable UI components
-│   │
-│   ├── firebase_options.dart         # Firebase configuration
-│   └── main.dart                     # App entry point
+│   └── features/                     # One folder per feature
+│       ├── account/
+│       ├── auth/
+│       ├── home/
+│       ├── main/
+│       ├── products/
+│       ├── welcome/
+│       └── transactions/             # Expanded here as an example
+│           ├── data/
+│           │   ├── models/           # Models with JSON serialization
+│           │   ├── sources/          # Local (sqflite) and remote (Firestore) datasources
+│           │   ├── repositories/     # Repository implementations
+│           │   └── export.dart       # Barrel file
+│           ├── domain/
+│           │   ├── entities/         # Business entities
+│           │   ├── repositories/     # Repository interfaces
+│           │   ├── usecases/         # Use cases
+│           │   └── export.dart
+│           ├── presentation/
+│           │   ├── managers/         # State management (Riverpod)
+│           │   ├── screens/          # Screens
+│           │   ├── widgets/          # Feature widgets
+│           │   └── export.dart
 │
-├── test/                             # Unit and widget tests
-│   ├── core/services/                # Service tests
-│   ├── data/                         # Data layer tests
-│   │   ├── datasources/              # Datasource tests
-│   │   └── repositories/             # Repository tests
-│   ├── domain/usecases/              # Usecase tests
-│   └── presentation/screens/         # Screen tests
+├── test/                             # Mirrors lib/
+│   ├── core/                         # Core service, storage and sync tests
+│   ├── features/                     # Datasource, repository and use case tests per feature
+│   └── helpers/                      # Shared fixtures and in-memory test database
 │
-├── assets/                           # Static assets
-├── android/                          # Android platform files
-├── ios/                              # iOS platform files
-├── linux/                            # Linux platform files
-├── macos/                            # macOS platform files
-├── web/                              # Web platform files
-├── windows/                          # Windows platform files
+├── tool/emulators/                   # start.sh runs the emulators, seed.sh rebuilds the seed
+├── firebase/emulator-seed/           # Seed data the emulators start from
 │
+├── firebase.json                     # Firebase emulator configuration
+├── .firebaserc                       # Firebase project alias (demo-flutter-pos)
+├── firestore.rules                   # Firestore security rules
+├── storage.rules                     # Storage security rules
 ├── analysis_options.yaml             # Dart analyzer configuration
 ├── pubspec.yaml                      # Package dependencies
 └── README.md                         # Project documentation
@@ -144,75 +105,48 @@ flutter_pos/
 
 ## Getting Started
 
+The app talks to the Firebase Emulator Suite on your machine, so you do not need a Firebase project to try it.
+
 ### Prerequisites
 
-- [Flutter](https://flutter.dev/docs/get-started/install)
-- [Dart](https://dart.dev/get-dart)
-- Firebase account for backend services
+- [fvm](https://fvm.app/), which installs the Flutter version this repo pins in `.fvmrc`
+- Java 21 or newer on your `PATH`, which the Firebase emulators need
+- Node.js, so `npx` can run the Firebase CLI
+- An Android emulator or an Android phone
 
-### Installation
+### Set up
 
-1. **Clone the repository:**
+From the project folder, install the pinned Flutter version:
 
-   ```sh
-   git clone https://github.com/elrizwiraswara/flutter_pos.git
-   cd flutter_pos
-   ```
+```sh
+fvm install
+fvm use
+flutter pub get
+```
 
-2. **Install dependencies:**
+### Start the emulators
 
-   ```sh
-   flutter pub get
-   ```
+Run this in its own terminal and leave it open:
 
-3. **Set up Firebase:**
-   - Create a new project on [Firebase](https://firebase.google.com/).
-   - Follow the instructions to add Firebase to your Flutter app [here](https://firebase.google.com/docs/flutter/setup).
-   - Enable google authentication provider
-   - Update cloud firestore rules to allow read write operation
-     <br/>
+```sh
+tool/emulators/start.sh
+```
 
-   ```
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       match /{document=**} {
-         allow read, write: if request.auth != null;
-       }
-     }
-   }
-   ```
+Every start begins from the seed data in `firebase/emulator-seed/`, so product stock is back to 10 each time. If you change the seed, `tool/emulators/seed.sh` rebuilds it. The Emulator UI is at <http://localhost:4000>.
 
-   - Add cloud firestore indexes to enable query
-     <br/>
-     <img src="docs/firestore_indexes.png" alt="Cloud Firestore Indexes" width=800px>
-     <br/>
-     <br/>
-   - Update firebase storage rules to allow read write operation
-     <br/>
+### Run the app
 
-   ```
-   service firebase.storage {
-     match /b/{bucket}/o {
-       match /{allPaths=**} {
-         allow read, write: if request.auth != null;
-       }
-     }
-   }
-   ```
+On the Android emulator, run `flutter run`. In VS Code, use the default launch configuration, "flutter_pos".
 
-4. **Set up your `config.json` file**
-   <br/> `GOOGLE_SERVER_CLIENT_ID` is `Web client ID` that you can get from your Firebase Google sign-in method provider
+Debug builds show a "Sign in with test account" button on the sign-in screen. The account is `cashier@flutterpos.test` with the password `cashier123`. Release builds do not have it.
 
-   ```
-   {
-     "GOOGLE_SERVER_CLIENT_ID": "xxxxxxxxxxxxx.apps.googleusercontent.com"
-   }
-   ```
+To run on an Android phone on the same Wi-Fi, pass your computer's LAN IP address:
 
-5. **Run the application:**
-   ```sh
-   flutter run --dart-define-from-file config.json
-   ```
+```sh
+flutter run --dart-define=EMULATOR_HOST=<your computer's LAN IP>
+```
+
+The Google sign-in launch configuration still reads `GOOGLE_SERVER_CLIENT_ID` from a `config.json` file, so copy `config.example.json` to `config.json` first. It is passed with `--dart-define-from-file config.json`.
 
 ### Test
 
@@ -223,15 +157,6 @@ flutter test --coverage
 ```
 
 To view the test coverage you can use `genhtml` or [test_cov_console](https://pub.dev/packages/test_cov_console)
-
-## AI Agent Guidelines
-
-This project includes documentation files designed for AI coding agents (e.g., Claude Code) to keep code consistent when modifying the project:
-
-- [`CLAUDE.md`](CLAUDE.md) — Project conventions (architecture, naming, code style)
-- [`UI.md`](UI.md) — UI reference (layouts, components, design specs)
-- [`DATABASE.md`](DATABASE.md) — Database schema reference (tables, columns)
-- [`WORKFLOW.md`](WORKFLOW.md) — Git workflow (commits, branches, PRs)
 
 ## Contributing
 
