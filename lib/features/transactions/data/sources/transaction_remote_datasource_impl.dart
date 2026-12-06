@@ -15,14 +15,14 @@ class TransactionRemoteDatasourceImpl implements TransactionRemoteDatasource {
   @override
   Future<Result<int>> createTransaction(TransactionModel transaction) async {
     try {
-      final transactionId = await _firebaseFirestore.runTransaction((trx) async {
+      final transactionId = await _firebaseFirestore.runTransaction((tnx) async {
         final products = <ProductModel>[];
         final orderedProducts = transaction.orderedProducts;
 
         if (orderedProducts != null && orderedProducts.isNotEmpty) {
           for (final orderedProduct in orderedProducts) {
             final productRef = _firebaseFirestore.collection('Product').doc('${orderedProduct.productId}');
-            final rawProduct = await trx.get(productRef);
+            final rawProduct = await tnx.get(productRef);
             if (rawProduct.data() != null) {
               products.add(ProductModel.fromJson(rawProduct.data()!));
             }
@@ -31,13 +31,13 @@ class TransactionRemoteDatasourceImpl implements TransactionRemoteDatasource {
           for (final orderedProduct in orderedProducts) {
             orderedProduct.transactionId = transaction.id;
             final orderedRef = _firebaseFirestore.collection('OrderedProduct').doc('${orderedProduct.id}');
-            trx.set(orderedRef, orderedProduct.toJson());
+            tnx.set(orderedRef, orderedProduct.toJson());
 
             final product = products.where((p) => p.id == orderedProduct.productId).firstOrNull;
             if (product == null) continue;
 
             final productRef = _firebaseFirestore.collection('Product').doc('${product.id}');
-            trx.update(productRef, {
+            tnx.update(productRef, {
               'stock': product.stock - orderedProduct.quantity,
               'sold': product.sold + orderedProduct.quantity,
             });
@@ -45,7 +45,7 @@ class TransactionRemoteDatasourceImpl implements TransactionRemoteDatasource {
         }
 
         final transactionRef = _firebaseFirestore.collection('Transaction').doc('${transaction.id}');
-        trx.set(
+        tnx.set(
           transactionRef,
           transaction.toJson()..remove('orderedProducts'),
         );
@@ -62,23 +62,23 @@ class TransactionRemoteDatasourceImpl implements TransactionRemoteDatasource {
   @override
   Future<Result<void>> updateTransaction(TransactionModel transaction) async {
     try {
-      await _firebaseFirestore.runTransaction((trx) async {
+      await _firebaseFirestore.runTransaction((tnx) async {
         final orderedProducts = transaction.orderedProducts;
 
         if (orderedProducts != null && orderedProducts.isNotEmpty) {
           for (final orderedProduct in orderedProducts) {
             final productRef = _firebaseFirestore.collection('Product').doc('${orderedProduct.productId}');
-            await trx.get(productRef);
+            await tnx.get(productRef);
           }
 
           for (final orderedProduct in orderedProducts) {
             final orderedRef = _firebaseFirestore.collection('OrderedProduct').doc('${orderedProduct.id}');
-            trx.update(orderedRef, orderedProduct.toJson());
+            tnx.update(orderedRef, orderedProduct.toJson());
           }
         }
 
         final transactionRef = _firebaseFirestore.collection('Transaction').doc('${transaction.id}');
-        trx.update(
+        tnx.update(
           transactionRef,
           transaction.toJson()..remove('orderedProducts'),
         );
@@ -100,12 +100,12 @@ class TransactionRemoteDatasourceImpl implements TransactionRemoteDatasource {
 
       final orderedProducts = orderedQuery.docs.map((e) => OrderedProductModel.fromJson(e.data())).toList();
 
-      await _firebaseFirestore.runTransaction((trx) async {
+      await _firebaseFirestore.runTransaction((tnx) async {
         final products = <ProductModel>[];
 
         for (final orderedProduct in orderedProducts) {
           final productRef = _firebaseFirestore.collection('Product').doc('${orderedProduct.productId}');
-          final productDoc = await trx.get(productRef);
+          final productDoc = await tnx.get(productRef);
           if (productDoc.data() != null) {
             products.add(ProductModel.fromJson(productDoc.data()!));
           }
@@ -115,18 +115,18 @@ class TransactionRemoteDatasourceImpl implements TransactionRemoteDatasource {
           final product = products.where((e) => e.id == orderedProduct.productId).firstOrNull;
           if (product != null) {
             final productRef = _firebaseFirestore.collection('Product').doc('${orderedProduct.productId}');
-            trx.update(productRef, {
+            tnx.update(productRef, {
               'stock': product.stock + orderedProduct.quantity,
               'sold': product.sold - orderedProduct.quantity,
             });
           }
 
           final orderedRef = _firebaseFirestore.collection('OrderedProduct').doc('${orderedProduct.id}');
-          trx.delete(orderedRef);
+          tnx.delete(orderedRef);
         }
 
         final transactionRef = _firebaseFirestore.collection('Transaction').doc('$id');
-        trx.delete(transactionRef);
+        tnx.delete(transactionRef);
       });
 
       return Result.success(data: null);

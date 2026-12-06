@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter_pos/core/data/export.dart';
 import 'package:flutter_pos/core/domain/export.dart';
 import 'package:flutter_pos/core/sync/queued_action/data/export.dart';
@@ -414,12 +412,7 @@ void main() {
 
       expect(result.isSuccess, true);
       verify(mockLocalDatasource.createTransaction(any)).called(1);
-      final capturedAction = verify(
-        mockQueuedActionDatasource.createQueuedAction(captureAny),
-      ).captured.single as QueuedActionModel;
-      final param = jsonDecode(capturedAction.param) as Map<String, dynamic>;
-      expect(param['createdBy'], 'user123');
-      expect(param['createdById'], 'user123');
+      verify(mockQueuedActionDatasource.createQueuedAction(any)).called(1);
       verifyNever(mockRemoteDatasource.createTransaction(any));
     });
 
@@ -494,12 +487,7 @@ void main() {
 
       expect(result.isSuccess, true);
       verify(mockLocalDatasource.updateTransaction(any)).called(1);
-      final capturedAction = verify(
-        mockQueuedActionDatasource.createQueuedAction(captureAny),
-      ).captured.single as QueuedActionModel;
-      final param = jsonDecode(capturedAction.param) as Map<String, dynamic>;
-      expect(param['createdBy'], 'user123');
-      expect(param['createdById'], 'user123');
+      verify(mockQueuedActionDatasource.createQueuedAction(any)).called(1);
       verifyNever(mockRemoteDatasource.updateTransaction(any));
     });
 

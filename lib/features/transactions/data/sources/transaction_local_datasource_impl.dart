@@ -1,11 +1,10 @@
-import 'package:injectable/injectable.dart';
-import 'package:sqflite/sqflite.dart';
-
 import 'package:flutter_pos/core/data/export.dart';
 import 'package:flutter_pos/core/domain/export.dart';
 import 'package:flutter_pos/features/account/data/export.dart';
 import 'package:flutter_pos/features/products/data/export.dart';
 import 'package:flutter_pos/features/transactions/data/export.dart';
+import 'package:injectable/injectable.dart';
+import 'package:sqflite/sqflite.dart';
 
 @LazySingleton(as: TransactionLocalDatasource)
 class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
@@ -16,18 +15,16 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
   @override
   Future<Result<int>> createTransaction(TransactionModel transaction) async {
     try {
-      final transactionId = await _databaseService.database.transaction((trx) async {
-        await trx.insert(
+      final transactionId = await _databaseService.database.transaction((tnx) async {
+        await tnx.insert(
           DatabaseConfig.transactionTableName,
-          transaction.toJson()
-            ..remove('orderedProducts')
-            ..remove('createdBy'),
+          transaction.toJson()..remove('orderedProducts'),
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
 
         final orderedProducts = transaction.orderedProducts;
         if (orderedProducts != null && orderedProducts.isNotEmpty) {
-          final batch = trx.batch();
+          final batch = tnx.batch();
 
           for (final orderedProduct in orderedProducts) {
             orderedProduct.transactionId = transaction.id;
@@ -39,7 +36,7 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
             );
 
             await _adjustProductStock(
-              trx: trx,
+              tnx: tnx,
               batch: batch,
               productId: orderedProduct.productId,
               quantityDelta: orderedProduct.quantity,
@@ -61,12 +58,10 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
   @override
   Future<Result<void>> updateTransaction(TransactionModel transaction) async {
     try {
-      await _databaseService.database.transaction((trx) async {
-        await trx.update(
+      await _databaseService.database.transaction((tnx) async {
+        await tnx.update(
           DatabaseConfig.transactionTableName,
-          transaction.toJson()
-            ..remove('orderedProducts')
-            ..remove('createdBy'),
+          transaction.toJson()..remove('orderedProducts'),
           where: 'id = ?',
           whereArgs: [transaction.id],
           conflictAlgorithm: ConflictAlgorithm.replace,
@@ -74,7 +69,7 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
 
         final orderedProducts = transaction.orderedProducts;
         if (orderedProducts != null && orderedProducts.isNotEmpty) {
-          final batch = trx.batch();
+          final batch = tnx.batch();
 
           for (final orderedProduct in orderedProducts) {
             batch.update(
@@ -85,7 +80,7 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
             );
 
             await _adjustProductStock(
-              trx: trx,
+              tnx: tnx,
               batch: batch,
               productId: orderedProduct.productId,
               quantityDelta: orderedProduct.quantity,
@@ -105,8 +100,8 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
   @override
   Future<Result<void>> deleteTransaction(int id) async {
     try {
-      await _databaseService.database.transaction((trx) async {
-        final orderedRows = await trx.query(
+      await _databaseService.database.transaction((tnx) async {
+        final orderedRows = await tnx.query(
           DatabaseConfig.orderedProductTableName,
           where: 'transactionId = ?',
           whereArgs: [id],
@@ -114,7 +109,7 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
 
         for (final row in orderedRows) {
           final orderedProduct = OrderedProductModel.fromJson(row);
-          final productRows = await trx.query(
+          final productRows = await tnx.query(
             DatabaseConfig.productTableName,
             where: 'id = ?',
             whereArgs: [orderedProduct.productId],
@@ -122,7 +117,7 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
 
           if (productRows.isNotEmpty) {
             final product = ProductModel.fromJson(productRows.first);
-            await trx.update(
+            await tnx.update(
               DatabaseConfig.productTableName,
               {
                 'stock': product.stock + orderedProduct.quantity,
@@ -134,13 +129,13 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
           }
         }
 
-        await trx.delete(
+        await tnx.delete(
           DatabaseConfig.orderedProductTableName,
           where: 'transactionId = ?',
           whereArgs: [id],
         );
 
-        await trx.delete(
+        await tnx.delete(
           DatabaseConfig.transactionTableName,
           where: 'id = ?',
           whereArgs: [id],
@@ -156,8 +151,8 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
   @override
   Future<Result<TransactionModel?>> getTransaction(int id) async {
     try {
-      final transaction = await _databaseService.database.transaction((trx) async {
-        final rows = await trx.query(
+      final transaction = await _databaseService.database.transaction((tnx) async {
+        final rows = await tnx.query(
           DatabaseConfig.transactionTableName,
           where: 'id = ?',
           whereArgs: [id],
@@ -166,7 +161,7 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
         if (rows.isEmpty) return null;
 
         final transaction = TransactionModel.fromJson(rows.first);
-        await _hydrateTransactionRelations(trx, transaction);
+        await _hydrateTransactionRelations(tnx, transaction);
         return transaction;
       });
 
@@ -179,8 +174,8 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
   @override
   Future<Result<List<TransactionModel>>> getAllUserTransactions(String userId) async {
     try {
-      final transactions = await _databaseService.database.transaction((trx) async {
-        final rows = await trx.query(
+      final transactions = await _databaseService.database.transaction((tnx) async {
+        final rows = await tnx.query(
           DatabaseConfig.transactionTableName,
           where: 'createdById = ?',
           whereArgs: [userId],
@@ -189,7 +184,7 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
 
         final transactions = rows.map(TransactionModel.fromJson).toList();
         for (final transaction in transactions) {
-          await _hydrateTransactionRelations(trx, transaction);
+          await _hydrateTransactionRelations(tnx, transaction);
         }
 
         return transactions;
@@ -211,8 +206,8 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
     String? contains,
   }) async {
     try {
-      final transactions = await _databaseService.database.transaction((trx) async {
-        final rows = await trx.query(
+      final transactions = await _databaseService.database.transaction((tnx) async {
+        final rows = await tnx.query(
           DatabaseConfig.transactionTableName,
           where: 'createdById = ? AND id LIKE ?',
           whereArgs: [userId, "%${contains ?? ''}%"],
@@ -223,7 +218,7 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
 
         final transactions = rows.map(TransactionModel.fromJson).toList();
         for (final transaction in transactions) {
-          await _hydrateTransactionRelations(trx, transaction);
+          await _hydrateTransactionRelations(tnx, transaction);
         }
 
         return transactions;
@@ -236,12 +231,12 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
   }
 
   Future<void> _adjustProductStock({
-    required Transaction trx,
+    required Transaction tnx,
     required Batch batch,
     required int productId,
     required int quantityDelta,
   }) async {
-    final productRows = await trx.query(
+    final productRows = await tnx.query(
       DatabaseConfig.productTableName,
       where: 'id = ?',
       whereArgs: [productId],
@@ -262,12 +257,13 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
     );
   }
 
-  Future<void> _hydrateTransactionRelations(Transaction trx, TransactionModel transaction) async {
-    final orderedRows = await trx.query(
+  Future<void> _hydrateTransactionRelations(Transaction tnx, TransactionModel transaction) async {
+    final orderedRows = await tnx.query(
       DatabaseConfig.orderedProductTableName,
       where: 'transactionId = ?',
       whereArgs: [transaction.id],
     );
+
     transaction.orderedProducts = orderedRows.map(OrderedProductModel.fromJson).toList();
 
     final createdById = transaction.createdById;
@@ -276,11 +272,16 @@ class TransactionLocalDatasourceImpl implements TransactionLocalDatasource {
       return;
     }
 
-    final userRows = await trx.query(
+    final userRows = await tnx.query(
       DatabaseConfig.userTableName,
       where: 'id = ?',
       whereArgs: [createdById],
     );
-    transaction.createdBy = userRows.isNotEmpty ? UserModel.fromJson(userRows.first) : null;
+
+    final user = userRows.firstOrNull;
+
+    if (user == null) return;
+
+    transaction.createdBy = UserModel.fromJson(user);
   }
 }

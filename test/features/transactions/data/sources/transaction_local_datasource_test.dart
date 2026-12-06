@@ -85,7 +85,7 @@ void main() {
         );
       });
 
-      test('should strip createdBy map and update transaction when createdBy user is present', () async {
+      test('should update transaction and re-hydrate createdBy user when user changes', () async {
         final initialUser = createSampleUser(id: 'cashier_local_update_initial', name: 'Initial Cashier');
         final updatedUser = createSampleUser(id: 'cashier_local_update', name: 'Updated Cashier');
         await UserLocalDatasourceImpl(appDatabase).createUser(initialUser);

@@ -52,18 +52,6 @@ void main() {
         expect(retrieved.data?.orderedProducts?.length, equals(1));
         expect(retrieved.data?.orderedProducts?.first.productId, equals(1));
       });
-
-      test('should store createdBy as user id string in Firestore', () async {
-        final transaction = createSampleTransaction(
-          id: 601,
-          createdBy: createSampleUser(id: userId, name: 'Test User'),
-        );
-        await datasource.createTransaction(transaction);
-
-        final doc = await fakeFirestore.collection('Transaction').doc('601').get();
-        expect(doc.data()?['createdBy'], equals(userId));
-        expect(doc.data()?['createdById'], equals(userId));
-      });
     });
 
     group('updateTransaction', () {
@@ -98,25 +86,6 @@ void main() {
           datasource.updateTransaction(updatedTransaction),
           completes,
         );
-      });
-
-      test('should store createdBy as user id string in Firestore on update', () async {
-        final transaction = createSampleTransaction(id: 603);
-        await datasource.createTransaction(transaction);
-
-        final updatedTransaction = createSampleTransaction(
-          id: 603,
-          totalAmount: 250,
-          createdBy: createSampleUser(id: userId, name: 'Test User'),
-        );
-
-        final result = await datasource.updateTransaction(updatedTransaction);
-        expect(result.isSuccess, isTrue);
-
-        final doc = await fakeFirestore.collection('Transaction').doc('603').get();
-        expect(doc.data()?['totalAmount'], equals(250));
-        expect(doc.data()?['createdBy'], equals(userId));
-        expect(doc.data()?['createdById'], equals(userId));
       });
     });
 

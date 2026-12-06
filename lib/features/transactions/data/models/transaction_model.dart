@@ -1,6 +1,7 @@
 import 'package:flutter_pos/features/account/data/export.dart';
 import 'package:flutter_pos/features/transactions/data/export.dart';
 import 'package:flutter_pos/features/transactions/domain/export.dart';
+import 'package:flutter_pos/utils/utils.dart';
 
 class TransactionModel {
   int id;
@@ -34,11 +35,10 @@ class TransactionModel {
   });
 
   factory TransactionModel.fromJson(Map<String, dynamic> json) {
-    final rawCreatedById = json['createdById'] as String?;
-    final rawCreatedBy = json['createdBy'];
-    final resolvedCreatedById = (rawCreatedById != null && rawCreatedById.isNotEmpty)
-        ? rawCreatedById
-        : (rawCreatedBy is String && rawCreatedBy.isNotEmpty ? rawCreatedBy : rawCreatedById);
+    final createdById = json['createdById'] as String?;
+    final createdByModel = (json['createdBy'] as Map?)?.let(Map<String, dynamic>.from).let(UserModel.fromJson);
+
+    final resolvedCreatedById = (createdById != null && createdById.isNotEmpty) ? createdById : createdByModel?.id;
 
     return TransactionModel(
       id: json['id'],
@@ -47,11 +47,13 @@ class TransactionModel {
       description: json['description'],
       createdById: resolvedCreatedById,
       createdBy: null,
-      orderedProducts: json['orderedProducts'] != null
-          ? (json['orderedProducts'] as List)
+      orderedProducts: switch (json['orderedProducts']) {
+        null => null,
+        _ =>
+          (json['orderedProducts'] as List)
               .map((e) => OrderedProductModel.fromJson(e as Map<String, dynamic>))
-              .toList()
-          : null,
+              .toList(),
+      },
       receivedAmount: json['receivedAmount'],
       returnAmount: json['returnAmount'],
       totalAmount: json['totalAmount'],
@@ -62,7 +64,7 @@ class TransactionModel {
   }
 
   Map<String, dynamic> toJson() {
-    final userId = createdBy?.id ?? createdById;
+    final userId = createdById ?? createdBy?.id;
 
     return {
       'id': id,
@@ -70,7 +72,6 @@ class TransactionModel {
       'customerName': customerName,
       'description': description,
       'createdById': userId,
-      'createdBy': userId,
       'orderedProducts': orderedProducts?.map((e) => e.toJson()).toList(),
       'receivedAmount': receivedAmount,
       'returnAmount': returnAmount,
