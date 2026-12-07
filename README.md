@@ -138,7 +138,7 @@ Every start begins from the seed data in `firebase/emulator-seed/`, so product s
 
 On the Android emulator, run `flutter run`. In VS Code, use the default launch configuration, "flutter_pos".
 
-Debug builds show a "Sign in with test account" button on the sign-in screen. The account is `cashier@flutterpos.test` with the password `cashier123`. Release builds do not have it.
+Debug builds show a "Sign in with test account" button on the sign-in screen. The account is `khambalia.meitnerium.calcium@mercor.expert` with the password `cashier123`. Release builds do not have it.
 
 To run on an Android phone on the same Wi-Fi, pass your computer's LAN IP address:
 

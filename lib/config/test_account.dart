@@ -1,2 +1,2 @@
-const String testAccountEmail = 'cashier@flutterpos.test';
+const String testAccountEmail = 'khambalia.meitnerium.calcium@mercor.expert';
 const String testAccountPassword = 'cashier123';

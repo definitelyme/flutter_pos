@@ -189,12 +189,12 @@ void main() {
     final mockUser = MockUser();
 
     when(
-      mockFirebaseAuth.signInWithEmailAndPassword(email: 'cashier@flutterpos.test', password: 'cashier123'),
+      mockFirebaseAuth.signInWithEmailAndPassword(email: 'khambalia.meitnerium.calcium@mercor.expert', password: 'cashier123'),
     ).thenAnswer((_) async => mockUserCredential);
     when(mockUserCredential.user).thenReturn(mockUser);
     when(mockUser.uid).thenReturn('test-cashier');
-    when(mockUser.email).thenReturn('cashier@flutterpos.test');
-    when(mockUser.displayName).thenReturn('Test Cashier');
+    when(mockUser.email).thenReturn('khambalia.meitnerium.calcium@mercor.expert');
+    when(mockUser.displayName).thenReturn('John Doe');
     when(mockUser.photoURL).thenReturn(null);
     when(mockUser.phoneNumber).thenReturn(null);
 
@@ -203,7 +203,7 @@ void main() {
     expect(result.isSuccess, true);
     expect(result.data!.id, 'test-cashier');
     verify(
-      mockFirebaseAuth.signInWithEmailAndPassword(email: 'cashier@flutterpos.test', password: 'cashier123'),
+      mockFirebaseAuth.signInWithEmailAndPassword(email: 'khambalia.meitnerium.calcium@mercor.expert', password: 'cashier123'),
     ).called(1);
   });
 

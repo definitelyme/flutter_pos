@@ -42,18 +42,18 @@ put_product() {
 echo 'Creating the test account'
 send POST "$auth_url" "{
   \"localId\": \"${user_id}\",
-  \"email\": \"cashier@flutterpos.test\",
+  \"email\": \"khambalia.meitnerium.calcium@mercor.expert\",
   \"password\": \"cashier123\",
-  \"displayName\": \"Test Cashier\"
+  \"displayName\": \"John Doe\"
 }"
 
 echo "Writing User/${user_id}"
 send PATCH "${firestore_url}/User/${user_id}" "{
   \"fields\": {
     \"id\": {\"stringValue\": \"${user_id}\"},
-    \"email\": {\"stringValue\": \"cashier@flutterpos.test\"},
+    \"email\": {\"stringValue\": \"khambalia.meitnerium.calcium@mercor.expert\"},
     \"phone\": {\"nullValue\": null},
-    \"name\": {\"stringValue\": \"Test Cashier\"},
+    \"name\": {\"stringValue\": \"John Doe\"},
     \"gender\": {\"nullValue\": null},
     \"birthdate\": {\"nullValue\": null},
     \"imageUrl\": {\"nullValue\": null},
