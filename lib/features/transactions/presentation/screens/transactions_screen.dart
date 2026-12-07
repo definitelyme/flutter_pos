@@ -64,8 +64,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         child: Scrollbar(
           child: CustomScrollView(
             controller: scrollController,
-            // Disable scroll when data is null or empty
-            physics: (allTransactions?.isEmpty ?? true) ? const NeverScrollableScrollPhysics() : null,
+            // Disable scroll while loading. Otherwise always scrollable, so pull to refresh
+            // also works when the list is empty or shorter than the screen.
+            physics: allTransactions == null
+                ? const NeverScrollableScrollPhysics()
+                : const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverAppBar(
                 floating: true,
