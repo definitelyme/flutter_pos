@@ -11,6 +11,7 @@ import 'package:flutter_pos/features/home/presentation/export.dart';
 import 'package:flutter_pos/features/dashboard/presentation/export.dart';
 import 'package:flutter_pos/features/products/domain/export.dart';
 import 'package:flutter_pos/features/products/presentation/export.dart';
+import 'package:flutter_pos/utils/utils.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -221,26 +222,74 @@ class _Title extends ConsumerWidget {
           errorWidget: emptyAvatar,
         ),
         const SizedBox(width: 6),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              user?.name ?? '',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                height: 0,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                user?.name ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  height: 0,
+                ),
               ),
-            ),
-            Text(
-              user?.email ?? '',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontSize: 10,
-                color: Theme.of(context).colorScheme.outline,
+              _Email(
+                email: user?.email ?? '',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontSize: 10,
+                  color: Theme.of(context).colorScheme.outline,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+/// One line of email that never runs under the buttons beside it: if it's too wide,
+/// the middle of the part before @ becomes *** (see [truncateEmailToFit]).
+class _Email extends StatelessWidget {
+  final String email;
+  final TextStyle? style;
+
+  const _Email({required this.email, this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    final effectiveStyle = DefaultTextStyle.of(context).style.merge(style);
+    final textDirection = Directionality.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final shown = truncateEmailToFit(
+          email,
+          maxWidth: constraints.maxWidth,
+          measure: (text) {
+            final painter = TextPainter(
+              text: TextSpan(text: text, style: effectiveStyle),
+              textDirection: textDirection,
+              textScaler: textScaler,
+              maxLines: 1,
+            )..layout();
+            final width = painter.width;
+            painter.dispose();
+            return width;
+          },
+        );
+
+        return Text(
+          shown,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        );
+      },
     );
   }
 }
