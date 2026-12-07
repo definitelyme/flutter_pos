@@ -6,7 +6,6 @@ const _defaultUserId = 'user123';
 
 ProductModel createSampleProduct({
   int id = 1,
-  int stock = 50,
   String createdById = _defaultUserId,
 }) {
   return ProductModel(
@@ -16,7 +15,7 @@ ProductModel createSampleProduct({
     imageUrl: '',
     price: 42,
     sold: 10,
-    stock: stock,
+    stock: 50,
   );
 }
 
